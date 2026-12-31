@@ -15,6 +15,12 @@ export const PROJECTS = [
 ];
 
 export const PAGES = [
-  { name: "HTTPS", href: path("https/") },
   { name: "Reference", href: path("reference/") },
+  { name: "HTTPS", href: path("https/") },
+];
+
+export const REPOSITORIES = [
+  { name: "Daemon", href: DAEMON },
+  { name: "Companion", href: COMPANION },
+  { name: "Home Assistant", href: HOME_ASSISTANT },
 ];
