@@ -1,0 +1,14 @@
+---
+// The same address in both orders, with a line from each byte to its new place
+const BYTES = ["c4", "d9", "87", "7a", "78", "35"];
+const last = BYTES.length - 1;
+---
+
+<figure class="reversal">
+  <div class="bytes"><span class="what">Wake</span>{BYTES.map((byte) => <code>{byte}</code>)}</div>
+  <svg viewBox="0 0 60 24" preserveAspectRatio="none" aria-hidden="true">
+    {BYTES.map((_, i) => <line x1={i * 10 + 5} y1="0" x2={(last - i) * 10 + 5} y2="24" />)}
+  </svg>
+  <div class="bytes sleep"><span class="what">Sleep</span>{BYTES.toReversed().map((byte) => <code>{byte}</code>)}</div>
+  <figcaption>The MAC address of the computer wakes it up. The same bytes in reverse order put it to sleep.</figcaption>
+</figure>

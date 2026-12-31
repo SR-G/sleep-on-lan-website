@@ -1,0 +1,17 @@
+---
+import { DAEMON, PAGES, PROJECTS, path } from "../config";
+---
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href={path()}><img src={path("icon.svg")} alt="" width="24" height="24" />Sleep-On-LAN</a>
+    <nav aria-label="Main">
+      <details class:list={["nav-dropdown", { active: PROJECTS.some(({ href }) => Astro.url.pathname === href) }]}>
+        <summary>Projects</summary>
+        <ul>{PROJECTS.map(({ name, href }) => <li><a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{name}</a></li>)}</ul>
+      </details>
+      {PAGES.map(({ name, href }) => <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{name}</a>)}
+      <a href={DAEMON}>GitHub</a>
+    </nav>
+  </div>
+</header>

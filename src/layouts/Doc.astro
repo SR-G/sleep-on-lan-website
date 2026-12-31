@@ -1,0 +1,24 @@
+---
+// Layout of the Markdown pages. Frontmatter: title, description (also the introduction of the page) and an optional figure
+import type { MarkdownLayoutProps } from "astro";
+import Figure, { type Props as FigureProps } from "../components/Figure.astro";
+import Base from "./Base.astro";
+
+type Props = MarkdownLayoutProps<{ title: string; description: string; figure?: FigureProps["name"] }>;
+const { frontmatter, headings } = Astro.props;
+---
+
+<Base title={`${frontmatter.title} - Sleep-On-LAN`} description={frontmatter.description}>
+  <div class="doc">
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ul>{headings.filter(({ depth }) => depth === 2).map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}</ul>
+    </nav>
+    <article>
+      <h1>{frontmatter.title}</h1>
+      <p class="lead">{frontmatter.description}</p>
+      {frontmatter.figure && <Figure name={frontmatter.figure} />}
+      <slot />
+    </article>
+  </div>
+</Base>

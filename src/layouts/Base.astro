@@ -1,0 +1,60 @@
+---
+import "@fontsource-variable/source-sans-3/wght.css";
+import "@fontsource-variable/source-code-pro/wght.css";
+import "../styles/global.css";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { path } from "../config";
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!Astro.url.pathname.includes("/404") && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+    <link rel="icon" type="image/svg+xml" href={path("icon.svg")} />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <Header />
+    <main id="content" class="wrap" tabindex="-1"><slot /></main>
+    <Footer />
+    <script>
+      // On a phone, each row becomes a block without its header: see global.css
+      for (const table of document.querySelectorAll("table")) {
+        const titles = [...table.querySelectorAll("th")].map((th) => th.textContent ?? "");
+        if (titles.length < 3) continue;
+        for (const row of table.tBodies[0].rows) [...row.cells].slice(1).forEach((cell, i) => (cell.dataset.label = titles[i + 1]));
+      }
+
+      if (navigator.clipboard) {
+        for (const pre of document.querySelectorAll("pre.astro-code")) {
+          const block = document.createElement("div");
+          block.className = "code-block";
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = "Copy";
+          button.addEventListener("click", async () => {
+            const copied = await navigator.clipboard.writeText(pre.textContent ?? "").then(() => true, () => false);
+            button.textContent = copied ? "Copied" : "Not copied";
+            setTimeout(() => (button.textContent = "Copy"), 1500);
+          });
+          pre.replaceWith(block);
+          block.append(pre, button);
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+---
+import { getImage } from "astro:assets";
+import companionDark from "../assets/companion-dark.png";
+import companionLight from "../assets/companion-light.png";
+import haDark from "../assets/ha-dark.png";
+import haLight from "../assets/ha-light.png";
+
+const FIGURES = {
+  companion: {
+    light: companionLight,
+    dark: companionDark,
+    alt: "Companion window with three computers: nas and workstation are online, laptop is unreachable and can be woken up",
+    caption: "The companion, with three simulated computers. A sleep is planned on the first one.",
+  },
+  "home-assistant": {
+    light: haLight,
+    dark: haDark,
+    alt: "Home Assistant card with three computers: laptop is offline and can be woken up, nas and workstation show their commands",
+    caption: "The Home Assistant card, with three simulated computers. Sensitive commands are in red.",
+  },
+};
+
+export interface Props {
+  name: keyof typeof FIGURES;
+}
+const { light, dark, alt, caption } = FIGURES[Astro.props.name];
+const sizes = "(min-width: 1112px) 760px, 100vw";
+const [lightImage, darkImage] = await Promise.all(
+  [light, dark].map((src) => getImage({ src, format: "webp", widths: [760, light.width] })),
+);
+---
+
+<figure>
+  <picture>
+    <source srcset={darkImage.srcSet.attribute} sizes={sizes} media="(prefers-color-scheme: dark)" />
+    <img src={lightImage.src} srcset={lightImage.srcSet.attribute} sizes={sizes} width={light.width / 2} height={light.height / 2} alt={alt} loading="lazy" />
+  </picture>
+  <figcaption>{caption}</figcaption>
+</figure>

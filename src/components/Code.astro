@@ -1,0 +1,13 @@
+---
+import { Code } from "astro:components";
+import type { ComponentProps } from "astro/types";
+import { CODE_THEMES } from "../code-themes.mjs";
+
+interface Props {
+  code: string;
+  lang?: ComponentProps<typeof Code>["lang"];
+}
+const { code, lang = "sh" } = Astro.props;
+---
+
+<Code code={code} lang={lang} themes={CODE_THEMES as ComponentProps<typeof Code>["themes"]} />

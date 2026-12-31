@@ -1,0 +1,21 @@
+---
+// Text and borders rather than an image, to remain readable on a phone
+const SENDERS = [
+  { name: "Wake-on-LAN tools", detail: "wakeonlan, openHAB, phone apps", link: "UDP 9" },
+  { name: "Scripts", detail: "curl, or any HTTP client", link: "HTTP 8009 or HTTPS 8443" },
+  { name: "Companion", detail: "finds the daemons by mDNS", link: "HTTP 8009 or HTTPS 8443" },
+  { name: "Home Assistant", detail: "finds the daemons by mDNS", link: "HTTP 8009 or HTTPS 8443" },
+];
+---
+
+<div class="diagram">
+  <ul>
+    {SENDERS.map(({ name, detail, link }) => (
+      <li><div><strong>{name}</strong><span>{detail}</span></div><em>{link}</em></li>
+    ))}
+  </ul>
+  <div class="target">
+    <p><strong>Sleep-On-LAN daemon</strong><span>on the computer to control</span></p>
+    <p><strong>Command</strong><span><code>systemctl suspend</code>, or your own</span></p>
+  </div>
+</div>

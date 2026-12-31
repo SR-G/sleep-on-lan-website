@@ -1,0 +1,133 @@
+---
+import Code from "../components/Code.astro";
+import Diagram from "../components/Diagram.astro";
+import Figure from "../components/Figure.astro";
+import Reversal from "../components/Reversal.astro";
+import { DAEMON, DAEMON_RELEASES, path } from "../config";
+import Base from "../layouts/Base.astro";
+
+const EXAMPLES = [
+  {
+    title: "Sleep, from any Wake-on-LAN tool",
+    text: "Nothing new to install on the sender: only the address changes.",
+    code: "wakeonlan 35:78:7a:87:d9:c4",
+  },
+  {
+    title: "Sleep in 30 minutes",
+    text: "The daemon does the waiting. The second request drops what is still pending.",
+    code: 'curl "http://192.168.1.20:8009/sleep?delay=30m"\ncurl http://192.168.1.20:8009/cancel',
+  },
+  {
+    title: "Run your own command",
+    text: "Each command of sol.json has its own URL, here /backup.",
+    code: `"Commands" : [
+  { "Operation" : "sleep", "Command" : "systemctl suspend", "Default" : true },
+  { "Operation" : "backup", "Command" : "/usr/local/bin/backup.sh" }
+]`,
+    lang: "json" as const,
+  },
+  {
+    title: "Wake the NAS, then back up",
+    text: "The companion also works from the command line. The backup starts once the NAS has answered.",
+    code: "sol-companion wake nas --wait && ./backup.sh",
+  },
+  {
+    title: "Every night at 23:30",
+    text: "The companion again, in a crontab.",
+    code: "30 23 * * * /home/me/.local/bin/sol-companion trigger nas sleep",
+  },
+];
+---
+
+<Base
+  title="Sleep-On-LAN: Wake-on-LAN, in reverse"
+  description="A small daemon that puts a Linux, Windows or macOS computer to sleep from the network, with a desktop companion and a Home Assistant integration."
+>
+  <section class="hero">
+    <div>
+      <h1>Wake-on-LAN, in reverse.</h1>
+      <p>
+        Sleep-On-LAN is a small daemon that puts a computer to sleep from any other device on the network. It listens for the
+        same magic packet, with the MAC address written backwards.
+      </p>
+      <div class="actions">
+        <a class="button" href={DAEMON_RELEASES}>Download the daemon</a>
+        <a href={path("daemon/")}>Read the docs</a>
+      </div>
+    </div>
+    <Reversal />
+  </section>
+
+  <section class="home-section">
+    <h2>Three parts, one required</h2>
+    <table>
+      <thead><tr><th>Part</th><th>Role</th><th>Runs on</th><th>Needed</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href={path("daemon/")}>Daemon</a></td>
+          <td>Receives the requests and runs the matching command: sleep, or anything else you configure</td>
+          <td>Linux, Windows, macOS (experimental)</td>
+          <td>Yes, on each computer to control</td>
+        </tr>
+        <tr>
+          <td><a href={path("companion/")}>Companion</a></td>
+          <td>Desktop application and command line to see, wake up and control these computers</td>
+          <td>Linux, Windows</td>
+          <td>Optional</td>
+        </tr>
+        <tr>
+          <td><a href={path("home-assistant/")}>Home Assistant integration</a></td>
+          <td>Adds these computers to Home Assistant, with buttons, a switch and a dashboard card</td>
+          <td>Home Assistant 2026.3 or later</td>
+          <td>Optional</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="home-section">
+    <h2>How they talk to each other</h2>
+    <Diagram />
+    <p>
+      There is no server and no account: every request goes straight to the computer concerned. To wake it up, the companion and
+      Home Assistant send a regular Wake-on-LAN packet themselves, as the daemon is asleep with its host.
+    </p>
+  </section>
+
+  <section class="home-section">
+    <h2>Examples</h2>
+    {EXAMPLES.map(({ title, text, code, lang }) => (
+      <div class="examples">
+        <div><h3>{title}</h3><p>{text}</p></div>
+        <Code code={code} lang={lang} />
+      </div>
+    ))}
+  </section>
+
+  <section class="home-section">
+    <h2>What it looks like</h2>
+    <Figure name="companion" />
+    <Figure name="home-assistant" />
+  </section>
+
+  <section class="home-section">
+    <h2>Good to know</h2>
+    <dl class="notes">
+      <dt>HTTP is open by default</dt>
+      <dd>Without a key or a password, anybody on the network can trigger the commands. <a href={path("daemon/#secure-it")}>Adding a key</a> takes one line.</dd>
+      <dt>HTTP is not encrypted</dt>
+      <dd>The key can be read by somebody capturing the traffic. The daemon also supports <a href={path("https/")}>HTTPS</a>, with a certificate it creates itself or your own one.</dd>
+      <dt>UDP is never authenticated</dt>
+      <dd>Whoever knows the MAC address can put the computer to sleep. Remove the UDP listener if this is a problem.</dd>
+      <dt>Discovery is off by default</dt>
+      <dd>Turn it on in the daemon for the companion and Home Assistant to find it. Otherwise, add it by its address.</dd>
+      <dt>One local network</dt>
+      <dd>Wake-on-LAN packets and discovery usually do not cross routers, VLANs or VPNs. HTTP requests do.</dd>
+      <dt>Young parts</dt>
+      <dd>
+        The companion is a prototype. macOS support is experimental: sleep has not been confirmed on a real Mac yet, and
+        <a href={`${DAEMON}/issues/78`}>feedback is welcome</a>.
+      </dd>
+    </dl>
+  </section>
+</Base>
